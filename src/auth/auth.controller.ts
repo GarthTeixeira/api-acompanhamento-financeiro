@@ -1,5 +1,6 @@
 import { Body, Controller, Post, UsePipes } from '@nestjs/common';
 import { createUserSchema } from './dto/signup';
+import { signInSchema } from './dto/signin';
 import type { SignUpDTO } from './dto/signup';
 import type { SignInDTO } from './dto/signin';
 import { AuthService } from './auth.service';
@@ -18,8 +19,8 @@ export class AuthController {
   }
 
   @Post('signin')
+  @UsePipes(new ZodValidationPipe(signInSchema))
   async singin(@Body() body: SignInDTO){
-    console.log({body})
-    return body;
+    return await this.authService.signin(body);
   }
 }
