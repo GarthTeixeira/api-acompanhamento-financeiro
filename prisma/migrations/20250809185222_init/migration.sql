@@ -7,6 +7,8 @@ CREATE TABLE "public"."Client" (
     "password" TEXT NOT NULL,
     "bornDate" TIMESTAMP(3) NOT NULL,
     "familyProfile" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'ACTIVE',
+    "role" TEXT NOT NULL DEFAULT 'VIEWER',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 

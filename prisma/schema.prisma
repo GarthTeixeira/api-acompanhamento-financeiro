@@ -21,6 +21,8 @@ model Client {
   password      String
   bornDate      DateTime
   familyProfile String
+  status        String @default("ACTIVE")
+  role          String @default("VIEWER")
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }
