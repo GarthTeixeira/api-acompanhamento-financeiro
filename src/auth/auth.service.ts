@@ -3,11 +3,12 @@ import { SignUpDTO } from './dto/signup';
 import { SignInDTO } from './dto/signin';
 import { PrismaService } from 'src/database/prisma.service';
 import * as bcrypt from 'bcrypt';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthService {
 
-    constructor(private prismaService: PrismaService) {}
+    constructor(private prismaService: PrismaService, private jwtService: JwtService) {}
 
     async signup(user: SignUpDTO) {
         const clientExistent = await this.findByEmail(user.email);
@@ -35,7 +36,14 @@ export class AuthService {
             throw new UnauthorizedException('Credenciais inválidas');
         }
 
-        return data;
+        const accessToken = await this.jwtService.signAsync({
+            id: clientExistent.id,
+            name: clientExistent.name,
+            email: clientExistent.email,
+            bornDate: clientExistent.bornDate
+        });
+
+        return {accessToken};
     }
 
     async create(user: SignUpDTO , hashedPassword: string) {
