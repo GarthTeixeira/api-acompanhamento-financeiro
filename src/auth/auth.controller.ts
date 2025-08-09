@@ -15,7 +15,7 @@ export class AuthController {
   @UsePipes(new ZodValidationPipe(createUserSchema))
   async signup(@Body() body: SignUpDTO){
     
-    return this.authService.create(body);
+    return this.authService.signup(body);
   }
 
   @Post('signin')
