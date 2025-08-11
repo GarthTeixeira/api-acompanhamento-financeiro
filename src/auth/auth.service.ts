@@ -8,67 +8,69 @@ import { JwtService } from '@nestjs/jwt';
 @Injectable()
 export class AuthService {
 
-    constructor(private prismaService: PrismaService, private jwtService: JwtService) {}
+  constructor(private prismaService: PrismaService, private jwtService: JwtService) { }
 
-    async signup(user: SignUpDTO) {
-        const clientExistent = await this.findByEmail(user.email);
-        if(clientExistent) {
-            throw new UnauthorizedException('E-mail já cadastrado');
-        }
-
-        const hashedPassword = await bcrypt.hash(user.password, 10);
-
-    
-        return await this.create(user, hashedPassword);
+  async signup(data: SignUpDTO) {
+    const clientExistent = await this.findByEmail(data.email);
+    if (clientExistent) {
+      throw new UnauthorizedException('E-mail já cadastrado');
     }
 
-    async signin(data: SignInDTO) {
+    const hashedPassword = await bcrypt.hash(data.password, 10);
 
-        const clientExistent = await this.findByEmail(data.email);
 
-        if(!clientExistent) {
-            throw new UnauthorizedException('Credenciais inválidas');
-        }
+    return await this.create(data, hashedPassword);
+  }
 
-        const passwordMatch = await bcrypt.compare(data.password, clientExistent.password);
+  async signin(data: SignInDTO) {
 
-        if(!passwordMatch) {
-            throw new UnauthorizedException('Credenciais inválidas');
-        }
+    const clientExistent = await this.findByEmail(data.email);
 
-        const accessToken = await this.jwtService.signAsync({
-            id: clientExistent.id,
-            name: clientExistent.name,
-            email: clientExistent.email,
-            bornDate: clientExistent.bornDate
-        });
-
-        return {accessToken};
+    if (!clientExistent) {
+      throw new UnauthorizedException('Credenciais inválidas');
     }
 
-    async create(user: SignUpDTO , hashedPassword: string) {
-        const {id, name, email} = await this.prismaService.client.create({
-            data:{
-                ...user,
-                password: hashedPassword
-            }
+    const passwordMatch = await bcrypt.compare(data.password, clientExistent.password);
 
-        });
-        return {
-            message: 'Usuário criado com sucesso!',
-            client: {
-                id,
-                name,
-                email
-            }
-        };
+    if (!passwordMatch) {
+      throw new UnauthorizedException('Credenciais inválidas');
     }
 
-    async findByEmail(email: string) {
-        return await this.prismaService.client.findUnique({
-            where: {
-                email
-            }
-        });
-    }
+    const accessToken = await this.jwtService.signAsync({
+      id: clientExistent.id,
+      name: clientExistent.name,
+      email: clientExistent.email,
+      bornDate: clientExistent.bornDate
+    });
+
+    return { accessToken };
+  }
+
+  async create(data: SignUpDTO, hashedPassword: string) {
+    const { password, name: clientName, email: clientEmail } = data
+    const { bornDate, familyProfile } = data
+    const { id, name, email } = await this.prismaService.client.create({
+      data: {
+        ...data,
+        password: hashedPassword
+      }
+
+    });
+    return {
+      message: 'Usuário criado com sucesso!',
+      client: {
+        id,
+        name,
+        email
+      }
+    };
+  }
+
+  async findByEmail(email: string) {
+    return await this.prismaService.client.findUnique({
+      where: {
+        email
+      }
+    });
+  }
 }
